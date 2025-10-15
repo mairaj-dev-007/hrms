@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<krpano version="1.21" onstart="loadscene(entrance);">
+
+    <!-- WebVR Plugin -->
+    <plugin name="webvr"
+            devices="html5"
+            webxr="prefer"
+            mobilevr_support="auto"
+            onavailable="trace('VR is available!'); js(window.onVRAvailable());"
+            ondenied="trace('VR denied!'); js(window.onVRDenied());"
+            onexit="trace('VR exit'); js(window.onVRExit());" />
+
+    <!-- Default View -->
+    <view hlookat="0"
+          vlookat="0"
+          fovtype="VFOV"
+          fov="90"
+          fovmin="70"
+          fovmax="140"
+          limitview="auto" />
+
+    <!-- Auto-rotate -->
+    <autorotate enabled="true"
+                waittime="1.0"
+                speed="2.0"
+                horizon="0" />
+
+    <!-- Hotspot Styles -->
+    <style name="hotspot_scene"
+           url="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Ccircle cx='32' cy='32' r='20' fill='%23007bff' opacity='0.8'/%3E%3Cpath d='M 22 32 L 42 32 M 32 22 L 32 42' stroke='white' stroke-width='3'/%3E%3C/svg%3E"
+           scale="0.5"
+           edge="center"
+           distorted="true"
+           onover="tween(scale, 0.6);"
+           onout="tween(scale, 0.5);"
+           zorder="10" />
+
+    <style name="hotspot_info"
+           url="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Ccircle cx='32' cy='32' r='20' fill='%2328a745' opacity='0.8'/%3E%3Ctext x='32' y='40' font-size='32' fill='white' text-anchor='middle' font-weight='bold'%3Ei%3C/text%3E%3C/svg%3E"
+           scale="0.4"
+           edge="center"
+           distorted="true"
+           onover="tween(scale, 0.5);"
+           onout="tween(scale, 0.4);"
+           zorder="10" />
+
+    <!-- Scene 1: Entrance -->
+    <scene name="entrance" title="Entrance">
+        <image>
+            <sphere url="panos/entrance.jpg" />
+        </image>
+        <view hlookat="0" vlookat="0" fov="100" />
+
+        <hotspot name="hs1"
+                 style="hotspot_scene"
+                 ath="45"
+                 atv="0"
+                 linkedscene="reception"
+                 onclick="loadscene(get(linkedscene), null, MERGE, BLEND(1));" />
+    </scene>
+
+    <!-- Scene 2: Reception -->
+    <scene name="reception" title="Reception">
+        <image>
+            <sphere url="panos/reception.jpg" />
+        </image>
+        <view hlookat="0" vlookat="0" fov="100" />
+
+        <hotspot name="hs2"
+                 style="hotspot_scene"
+                 ath="-135"
+                 atv="0"
+                 linkedscene="entrance"
+                 onclick="loadscene(get(linkedscene), null, MERGE, BLEND(1));" />
+
+        <hotspot name="hs3"
+                 style="hotspot_scene"
+                 ath="90"
+                 atv="0"
+                 linkedscene="waiting_area"
+                 onclick="loadscene(get(linkedscene), null, MERGE, BLEND(1));" />
+    </scene>
+
+    <!-- Scene 3: Waiting Area -->
+    <scene name="waiting_area" title="Waiting Area">
+        <image>
+            <sphere url="panos/waiting_area.jpg" />
+        </image>
+        <view hlookat="0" vlookat="0" fov="100" />
+
+        <hotspot name="hs4"
+                 style="hotspot_scene"
+                 ath="-90"
+                 atv="0"
+                 linkedscene="reception"
+                 onclick="loadscene(get(linkedscene), null, MERGE, BLEND(1));" />
+
+        <hotspot name="hs5"
+                 style="hotspot_scene"
+                 ath="45"
+                 atv="0"
+                 linkedscene="coworking1"
+                 onclick="loadscene(get(linkedscene), null, MERGE, BLEND(1));" />
+    </scene>
+
+    <!-- Scene 4: Co-Working Space 1 -->
+    <scene name="coworking1" title="Co Working Space 1">
+        <image>
+            <sphere url="panos/coworking1.jpg" />
+        </image>
+        <view hlookat="0" vlookat="0" fov="100" />
+
+        <hotspot name="hs6"
+                 style="hotspot_scene"
+                 ath="-135"
+                 atv="0"
+                 linkedscene="waiting_area"
+                 onclick="loadscene(get(linkedscene), null, MERGE, BLEND(1));" />
+
+        <hotspot name="hs7"
+                 style="hotspot_scene"
+                 ath="90"
+                 atv="0"
+                 linkedscene="coworking2"
+                 onclick="loadscene(get(linkedscene), null, MERGE, BLEND(1));" />
+    </scene>
+
+    <!-- Scene 5: Co-Working Space 2 -->
+    <scene name="coworking2" title="Co Working Space 2">
+        <image>
+            <sphere url="panos/coworking2.jpg" />
+        </image>
+        <view hlookat="0" vlookat="0" fov="100" />
+
+        <hotspot name="hs8"
+                 style="hotspot_scene"
+                 ath="-90"
+                 atv="0"
+                 linkedscene="coworking1"
+                 onclick="loadscene(get(linkedscene), null, MERGE, BLEND(1));" />
+    </scene>
+
+    <!-- Startup Action -->
+    <action name="startup">
+        trace('Starting Bangkok Assets Tour 11...');
+        loadscene(entrance, null, MERGE, BLEND(1));
+    </action>
+
+</krpano>

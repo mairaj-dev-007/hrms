@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bangkok Assets - Tour 11 WebVR</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+        }
+
+        #pano {
+            width: 100%;
+            height: 100%;
+        }
+
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 24px;
+            z-index: 1000;
+            text-align: center;
+        }
+
+        .loading-spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Top Left Controls */
+        .controls {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .controls button {
+            width: 36px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid rgba(0,0,0,0.1);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 20px;
+            font-weight: normal;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+        }
+
+        .controls button:hover {
+            background: white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+            transform: scale(1.05);
+        }
+
+        .controls button.vr-btn {
+            display: none;
+        }
+
+        .controls button.vr-btn.available {
+            display: flex;
+            background: rgba(255, 255, 255, 0.92);
+            color: #333;
+        }
+
+        /* Top Right Floorplan */
+        .floorplan {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.92);
+            padding: 8px;
+            border-radius: 4px;
+            max-width: 220px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        .floorplan h4 {
+            display: none;
+        }
+
+        .floorplan-container {
+            position: relative;
+            width: 100%;
+        }
+
+        .floorplan img {
+            width: 100%;
+            height: auto;
+            cursor: pointer;
+            border-radius: 2px;
+            opacity: 0.9;
+            display: block;
+        }
+
+        .floorplan-blip {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: #007bff;
+            border: none;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 8px rgba(0, 123, 255, 0.6);
+            animation: pulse 2s infinite;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 0 8px rgba(0, 123, 255, 0.6);
+            }
+            50% {
+                box-shadow: 0 0 16px rgba(0, 123, 255, 0.9);
+            }
+        }
+
+        /* Bottom Scene Cards */
+        .scene-list {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            display: flex;
+            flex-direction: row;
+            gap: 6px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 6px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+        }
+
+        .scene-list h3 {
+            display: none;
+        }
+
+        #sceneButtons {
+            display: flex;
+            flex-direction: row;
+            gap: 6px;
+        }
+
+        .scene-list button {
+            width: 80px;
+            height: 90px;
+            padding: 6px;
+            background: white;
+            border: 1px solid #e0e0e0;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .scene-list button img {
+            width: 70px;
+            height: 65px;
+            object-fit: cover;
+            border-radius: 3px;
+            margin-bottom: 2px;
+        }
+
+        .scene-list button span {
+            display: block;
+            width: 100%;
+            padding: 2px 4px;
+            font-size: 9px;
+            font-weight: 400;
+            color: #444;
+            text-align: center;
+            background: transparent;
+            line-height: 1.2;
+        }
+
+        .scene-list button:hover {
+            border-color: #999;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+        }
+
+        .scene-list button.active {
+            border-color: #4a90e2;
+            border-width: 2px;
+            background: #f0f7ff;
+        }
+
+        .scene-list button.active span {
+            color: #4a90e2;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div id="loading" class="loading">
+        <div class="loading-spinner"></div>
+        <div>Loading Bangkok Assets Tour 11...</div>
+    </div>
+
+    <div id="pano"></div>
+
+    <!-- Top Left Controls -->
+    <div class="controls">
+        <button id="fullscreenBtn" title="Fullscreen">⛶</button>
+        <button id="vrBtn" class="vr-btn" title="Enter VR">🥽</button>
+        <button id="zoomInBtn" title="Zoom In">+</button>
+        <button id="zoomOutBtn" title="Zoom Out">−</button>
+        <button id="infoBtn" title="Information">ℹ️</button>
+    </div>
+
+    <!-- Top Right Floorplan -->
+    <div id="floorplan" class="floorplan">
+        <h4>Floor Plan</h4>
+        <div class="floorplan-container">
+            <img src="" alt="Floorplan" id="floorplanImg">
+            <div class="floorplan-blip" id="floorplanBlip"></div>
+        </div>
+    </div>
+
+    <!-- Bottom Scene Cards -->
+    <div class="scene-list">
+        <h3>Scenes</h3>
+        <div id="sceneButtons"></div>
+    </div>
+
+    <!-- KRPano Viewer -->
+    <script src="krpano/viewer/krpano.js"></script>
+
+    <script>
+        let krpanoAPI;
+        let currentScene = 'entrance';
+        const scenes = {
+            'entrance': 'Entrance',
+            'reception': 'Reception',
+            'waiting_area': 'Waiting Area',
+            'coworking1': 'Co Working Space 1',
+            'coworking2': 'Co Working Space 2'
+        };
+
+        // Floorplan positions (10x10 grid - horizontal%, vertical%)
+        const floorplanPositions = {
+            'entrance': { x: 60, y: 40 },      // 6 horizontal, 4 vertical
+            'reception': { x: 70, y: 30 },     // 7 horizontal, 3 vertical
+            'waiting_area': { x: 20, y: 40 },  // 2 horizontal, 4 vertical
+            'coworking1': { x: 30, y: 70 },    // 3 horizontal, 7 vertical
+            'coworking2': { x: 90, y: 70 }     // 9 horizontal, 7 vertical
+        };
+
+        // VR availability callbacks (called from tour-live.xml)
+        window.onVRAvailable = function() {
+            console.log('✅ VR is available!');
+            const vrBtn = document.getElementById('vrBtn');
+            vrBtn.classList.add('available');
+            vrBtn.title = 'VR device detected - click to enter VR mode';
+        };
+
+        window.onVRDenied = function() {
+            console.log('❌ VR was denied');
+            alert('VR access was denied. Please check your browser permissions and VR device settings.');
+        };
+
+        window.onVRExit = function() {
+            console.log('👋 Exited VR mode');
+        };
+
+        // Initialize KRPano with XML file
+        embedpano({
+            xml: "tour-live.xml",
+            target: "pano",
+            html5: "prefer",
+            webxr: "prefer",
+            mobilescale: 1.0,
+            onready: function(krpano) {
+                krpanoAPI = krpano;
+                console.log('✅ Bangkok Assets Tour 11 loaded!');
+
+                // Hide loading
+                setTimeout(() => {
+                    document.getElementById('loading').style.display = 'none';
+                }, 500);
+
+                // Setup UI
+                buildSceneList();
+                setupFloorplan();
+
+                // Listen for scene changes
+                krpano.set('events.onloadcomplete', () => {
+                    currentScene = krpano.get('xml.scene');
+                    updateActiveSceneButton(currentScene);
+                    updateFloorplanBlip(currentScene);
+                });
+
+                // Add click listener to pause auto-rotate on interaction
+                setupAutoRotatePause();
+
+                // Initialize blip position
+                updateFloorplanBlip(currentScene);
+            }
+        });
+
+        // Pause auto-rotate when user interacts with the panorama
+        function setupAutoRotatePause() {
+            const panoDiv = document.getElementById('pano');
+            let pauseTimeout = null;
+
+            const pauseAutoRotate = () => {
+                if (krpanoAPI) {
+                    krpanoAPI.set('autorotate.enabled', false);
+                    console.log('⏸️ Auto-rotate paused');
+
+                    // Clear existing timeout
+                    if (pauseTimeout) {
+                        clearTimeout(pauseTimeout);
+                    }
+
+                    // Resume after 7 seconds
+                    pauseTimeout = setTimeout(() => {
+                        if (krpanoAPI) {
+                            krpanoAPI.set('autorotate.enabled', true);
+                            console.log('▶️ Auto-rotate resumed');
+                        }
+                    }, 7000);
+                }
+            };
+
+            // Listen for mouse interactions
+            panoDiv.addEventListener('mousedown', pauseAutoRotate);
+            panoDiv.addEventListener('touchstart', pauseAutoRotate);
+        }
+
+        // Build scene list
+        function buildSceneList() {
+            const container = document.getElementById('sceneButtons');
+            container.innerHTML = '';
+
+            for (const [sceneId, sceneName] of Object.entries(scenes)) {
+                const btn = document.createElement('button');
+                btn.dataset.sceneId = sceneId;
+                btn.onclick = () => loadScene(sceneId);
+
+                // Add thumbnail image
+                const img = document.createElement('img');
+                img.src = `btns/${sceneId}.jpg`;
+                img.alt = sceneName;
+                btn.appendChild(img);
+
+                // Add scene name label
+                const span = document.createElement('span');
+                span.textContent = sceneName;
+                btn.appendChild(span);
+
+                if (sceneId === currentScene) {
+                    btn.classList.add('active');
+                }
+
+                container.appendChild(btn);
+            }
+        }
+
+        function loadScene(sceneId) {
+            if (krpanoAPI) {
+                krpanoAPI.call(`loadscene(${sceneId}, null, MERGE, BLEND(1))`);
+                currentScene = sceneId;
+                updateActiveSceneButton(sceneId);
+                updateFloorplanBlip(sceneId);
+            }
+        }
+
+        function updateActiveSceneButton(sceneId) {
+            const buttons = document.querySelectorAll('#sceneButtons button');
+            buttons.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.sceneId === sceneId);
+            });
+        }
+
+        function updateFloorplanBlip(sceneId) {
+            const blip = document.getElementById('floorplanBlip');
+            const position = floorplanPositions[sceneId];
+
+            if (position && blip) {
+                blip.style.left = position.x + '%';
+                blip.style.top = position.y + '%';
+                console.log(`📍 Floorplan blip moved to ${sceneId}: (${position.x}%, ${position.y}%)`);
+            }
+        }
+
+        // VR button - now only clickable when VR is available
+        document.getElementById('vrBtn').addEventListener('click', () => {
+            if (krpanoAPI) {
+                console.log('Attempting to enter VR...');
+                krpanoAPI.call('plugin[webvr].enterVR()');
+            }
+        });
+
+        // Fullscreen button
+        document.getElementById('fullscreenBtn').addEventListener('click', () => {
+            const elem = document.documentElement;
+            if (!document.fullscreenElement) {
+                if (elem.requestFullscreen) {
+                    elem.requestFullscreen();
+                } else if (elem.webkitRequestFullscreen) {
+                    elem.webkitRequestFullscreen();
+                } else if (elem.msRequestFullscreen) {
+                    elem.msRequestFullscreen();
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        });
+
+        // Zoom controls
+        document.getElementById('zoomInBtn').addEventListener('click', () => {
+            if (krpanoAPI) {
+                const currentFov = krpanoAPI.get('view.fov');
+                const newFov = Math.max(currentFov - 10, 70); // Min FOV 70
+                krpanoAPI.call(`tween(view.fov, ${newFov}, 0.5)`);
+                console.log('🔍 Zoom In - FOV:', newFov);
+            }
+        });
+
+        document.getElementById('zoomOutBtn').addEventListener('click', () => {
+            if (krpanoAPI) {
+                const currentFov = krpanoAPI.get('view.fov');
+                const newFov = Math.min(currentFov + 10, 140); // Max FOV 140
+                krpanoAPI.call(`tween(view.fov, ${newFov}, 0.5)`);
+                console.log('🔍 Zoom Out - FOV:', newFov);
+            }
+        });
+
+        // Info button
+        document.getElementById('infoBtn').addEventListener('click', () => {
+            alert('Bangkok Assets - Tour 11\n\n' +
+                  'Navigate using:\n' +
+                  '• Click and drag to look around\n' +
+                  '• Click hotspots to move between rooms\n' +
+                  '• Use scene cards below to jump to locations\n' +
+                  '• Click floor plan to navigate\n' +
+                  '• Use +/− buttons to zoom in/out\n\n' +
+                  'Auto-rotate pauses for 7 seconds when you interact.');
+        });
+
+
+        // Setup floorplan
+        function setupFloorplan() {
+            const floorplanImg = document.getElementById('floorplanImg');
+            floorplanImg.src = 'assets/floorplan.png';
+
+            // Floorplan markers (approximate positions)
+            const markers = {
+                'entrance': { x: 20, y: 70 },
+                'reception': { x: 40, y: 70 },
+                'waiting_area': { x: 60, y: 70 },
+                'coworking1': { x: 70, y: 40 },
+                'coworking2': { x: 70, y: 20 }
+            };
+
+            floorplanImg.addEventListener('click', (e) => {
+                const rect = floorplanImg.getBoundingClientRect();
+                const x = ((e.clientX - rect.left) / rect.width) * 100;
+                const y = ((e.clientY - rect.top) / rect.height) * 100;
+
+                // Find nearest marker
+                let nearest = null;
+                let minDistance = Infinity;
+
+                for (const [sceneId, marker] of Object.entries(markers)) {
+                    const distance = Math.sqrt(Math.pow(marker.x - x, 2) + Math.pow(marker.y - y, 2));
+                    if (distance < minDistance && distance < 15) {
+                        minDistance = distance;
+                        nearest = sceneId;
+                    }
+                }
+
+                if (nearest) {
+                    loadScene(nearest);
+                }
+            });
+        }
+    </script>
+</body>
+</html>

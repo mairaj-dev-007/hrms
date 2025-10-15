@@ -1,0 +1,15 @@
+ Hi Taneena,
+
+ I've built a WebVR-enabled viewer for your Bangkok Assets Tour 11.
+ It uses KRPano with WebXR support for VR headsets like Meta Quest.
+
+ Setup:
+ 1. Download KRPano from: https://krpano.com/download/
+ 2. Extract it and copy the "viewer" folder into: webvr/krpano/viewer/
+ 3. Run a local server: python -m http.server 8000 OR py -m http.server 8000
+ 4. Open: http://localhost:8000
+
+ The VR button will appear when a VR headset is detected.
+ The demo version has a watermark - you'll need to purchase a license for production.
+
+ Let me know what you think!
